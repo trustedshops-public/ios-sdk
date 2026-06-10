@@ -265,4 +265,5 @@ TrustedShopsSDK.start { options in
 
 ## License
 
-Copyright (c) Trusted Shops SE. All rights reserved.
+The Trusted Shops iOS SDK is proprietary and closed source. See the
+[LICENSE](LICENSE) file for details.
