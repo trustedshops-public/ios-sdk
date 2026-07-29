@@ -21,7 +21,7 @@ SwiftUI SDK for displaying Trusted Shops trust widgets and handling buyer protec
 
 - iOS 17+
 - Xcode with Swift 6.2 toolchain
-- Swift Package Manager or CocoaPods
+- Swift Package Manager
 - SwiftUI
 
 ## Installation
@@ -38,7 +38,7 @@ Or add it directly to your `Package.swift`:
 
 ```swift
 dependencies: [
-    .package(url: "https://github.com/trustedshops-public/ios-sdk", from: "0.0.1")
+    .package(url: "https://github.com/trustedshops-public/ios-sdk", from: "1.1.0")
 ]
 ```
 
@@ -49,20 +49,6 @@ Then add `"trustedshops_ios_sdk"` to your target's dependencies:
     name: "YourApp",
     dependencies: ["trustedshops_ios_sdk"]
 )
-```
-
-### CocoaPods
-
-Add the following to your `Podfile`:
-
-```ruby
-pod 'trustedshops_ios_sdk', '~> 0.0.1'
-```
-
-Then run:
-
-```sh
-pod install
 ```
 
 ## Quick Start
