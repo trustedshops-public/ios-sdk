@@ -55,7 +55,7 @@ Then add `"trustedshops_ios_sdk"` to your target's dependencies:
 
 ### 1. Initialize the SDK
 
-Call `start` once at app launch, for example in your `App.init()`:
+Call `start(configs:)` once at app launch, for example in your `App.init()`:
 
 ```swift
 import trustedshops_ios_sdk
@@ -63,9 +63,12 @@ import trustedshops_ios_sdk
 @main
 struct MyApp: App {
     init() {
-        TrustedShopsSDK.start { options in
-            options.integrationId = "your-integration-id"
-        }
+        TrustedShopsSDK.start(
+            configs: TrustedShopsConfigs(
+                defaultMarket: .DEU,
+                integrationIds: [.DEU: "your-integration-id"]
+            )
+        )
     }
 
     var body: some Scene {
@@ -118,7 +121,7 @@ TrustbadgeView(type: .horizontal)
 
 ### OrderData
 
-Construct an `OrderData` object with the order details. All fields are optional:
+Construct an `OrderData` value with the order details. Only `shopOrderId` is required; every other field is optional:
 
 ```swift
 import trustedshops_ios_sdk
@@ -154,76 +157,86 @@ Button("Secure Purchase") {
 }
 ```
 
+> **Note:** checkout relies on the shop's Trustbadge data being loaded first. Make sure a `TrustbadgeView` has been shown (or otherwise given the SDK a chance to load) before calling `initiateCheckout`.
+
 ### Supported Currencies
 
 `CHF`, `EUR`, `GBP`, `PLN`, `NOK`, `SEK`, `DKK`, `RON`, `CZK`
 
 ## Configuration
 
+All configuration is passed to `start(configs:)` via a `TrustedShopsConfigs` value.
+
 ### Multi-Market (Locale-Aware)
 
-For apps operating in multiple markets, pass a `[TargetMarket: String]` map instead of a single `integrationId`. The SDK automatically resolves the correct integration ID based on the device's region:
+For apps operating in multiple markets, provide an `integrationIds` map keyed by `TargetMarket`. The SDK automatically resolves the correct integration ID based on the device's region:
 
 ```swift
-TrustedShopsSDK.start { options in
-    options.integrationIds = [
-        .DEU: "integration-id-de",
-        .AUT: "integration-id-at",
-        .GBR: "integration-id-gb",
-    ]
-}
+TrustedShopsSDK.start(
+    configs: TrustedShopsConfigs(
+        defaultMarket: .DEU,
+        integrationIds: [
+            .DEU: "integration-id-de",
+            .AUT: "integration-id-at",
+            .GBR: "integration-id-gb",
+        ]
+    )
+)
 ```
 
 The resolution order is:
 1. Exact match for the device's region (e.g. `DE` → `.DEU`)
 2. `.EUO` fallback (if present in the map)
-3. First entry in the map
+3. `defaultMarket`, otherwise the first entry in the map
 
-To manually switch the active market at runtime:
+To manually switch the active market at runtime (instance method — call via `getInstance()`):
 
 ```swift
 // Override to a specific market
-TrustedShopsSDK.setTargetMarket(.AUT)
+TrustedShopsSDK.getInstance().setTargetMarket(.AUT)
 
 // Revert to automatic system locale resolution
-TrustedShopsSDK.setTargetMarket(nil)
+TrustedShopsSDK.getInstance().setTargetMarket(nil)
 ```
-
-> **Note:** If both `integrationId` and `integrationIds` are set, `integrationIds` takes precedence and a warning is logged.
 
 ### Environment
 
-Set the environment during initialization. Defaults to `.production`:
+Select the server environment the SDK sends its requests to. Defaults to `.production`:
 
 ```swift
-TrustedShopsSDK.start { options in
-    options.integrationId = "your-integration-id"
-    options.environment = .production
-}
+TrustedShopsSDK.start(
+    configs: TrustedShopsConfigs(
+        integrationIds: [.DEU: "your-integration-id"],
+        environment: .qa
+    )
+)
 ```
 
 | Environment | Description |
 |---|---|
-| `.production` | Production (default) |
+| `.production` | Live production environment (default) |
+| `.qa` | QA environment, for testing an integration before going live |
 
 ### Logging
 
 Enable SDK logging for debugging:
 
 ```swift
-TrustedShopsSDK.start { options in
-    options.integrationId = "your-integration-id"
-    options.logging = SDKLoggingConfig(
-        isEnabled: true,
-        level: .debug
+TrustedShopsSDK.start(
+    configs: TrustedShopsConfigs(
+        integrationIds: [.DEU: "your-integration-id"],
+        logging: SDKLoggingConfig(
+            isEnabled: true,
+            level: .debug
+        )
     )
-}
+)
 ```
 
 | Property | Type | Default | Description |
 |---|---|---|---|
 | `isEnabled` | `Bool` | `false` | Enable/disable logging |
-| `level` | `SDKLogLevel` | `.warning` | Minimum log level |
+| `level` | `SDKLogLevel` | `.error` | Minimum log level |
 | `includeOSLog` | `Bool` | `true` | Bridge to Apple's unified logging |
 | `redactSensitiveData` | `Bool` | `true` | Redact PII in logs |
 | `customHandler` | `SDKLogHandler?` | `nil` | Custom log handler |
@@ -234,20 +247,20 @@ TrustedShopsSDK.start { options in
 
 | Symbol | Type | Description |
 |---|---|---|
-| `TrustedShopsSDK.start(_:completion:)` | Function | Initialize the SDK (call once) |
-| `TrustedShopsSDK.shared` | Property | The SDK singleton |
+| `TrustedShopsSDK.start(configs:)` | Function | Initialize the SDK (call once) |
+| `TrustedShopsSDK.getInstance()` | Function | The SDK singleton (after `start`) |
 | `TrustedShopsSDK.initiateCheckout(orderData:)` | Async function | Start buyer protection checkout |
-| `TrustedShopsSDK.setTargetMarket(_:)` | Function | Override active market (multi-market only), pass `nil` to revert |
+| `TrustedShopsSDK.getInstance().setTargetMarket(_:)` | Function | Override active market (multi-market only); pass `nil` to revert |
 | `TrustbadgeView` | SwiftUI View | Displays the Trustbadge widget |
 | `TrustbadgeType` | Enum | `.horizontal`, `.card` |
-| `TrustedShopsConfig` | Struct | SDK initialization configuration |
-| `TrustedShopsEnvironment` | Enum | `.production` |
-| `TargetMarket` | Enum | Supported markets (DEU, AUT, GBR, etc.) |
+| `TrustedShopsConfigs` | Struct | SDK initialization configuration |
+| `TrustedShopsEnvironment` | Enum | `.production`, `.qa` |
+| `TargetMarket` | Enum | Supported markets (`.DEU`, `.AUT`, `.GBR`, etc.) |
 | `OrderData` | Struct | Order information for checkout |
 | `Product` | Struct | Product in an order |
 | `Currency` | Enum | Supported currencies |
 | `SDKLoggingConfig` | Struct | Logging configuration |
-| `SDKLogLevel` | Enum | Log levels (off through trace) |
+| `SDKLogLevel` | Enum | Log levels (`.off` through `.trace`) |
 
 ## License
 
