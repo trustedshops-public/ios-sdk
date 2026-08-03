@@ -201,21 +201,20 @@ TrustedShopsSDK.getInstance().setTargetMarket(nil)
 
 ### Environment
 
-Select the server environment the SDK sends its requests to. Defaults to `.production`:
+`TrustedShopsConfigs` defaults to `.production`, which is the environment integrators should use:
 
 ```swift
 TrustedShopsSDK.start(
     configs: TrustedShopsConfigs(
         integrationIds: [.DEU: "your-integration-id"],
-        environment: .qa
+        environment: .production
     )
 )
 ```
 
 | Environment | Description |
 |---|---|
-| `.production` | Live production environment (default) |
-| `.qa` | QA environment, for testing an integration before going live |
+| `.production` | Production (default) |
 
 ### Logging
 
@@ -254,7 +253,7 @@ TrustedShopsSDK.start(
 | `TrustbadgeView` | SwiftUI View | Displays the Trustbadge widget |
 | `TrustbadgeType` | Enum | `.horizontal`, `.card` |
 | `TrustedShopsConfigs` | Struct | SDK initialization configuration |
-| `TrustedShopsEnvironment` | Enum | `.production`, `.qa` |
+| `TrustedShopsEnvironment` | Enum | `.production` |
 | `TargetMarket` | Enum | Supported markets (`.DEU`, `.AUT`, `.GBR`, etc.) |
 | `OrderData` | Struct | Order information for checkout |
 | `Product` | Struct | Product in an order |
