@@ -19,8 +19,8 @@ let package = Package(
     targets: [
         .binaryTarget(
             name: "trustedshops_ios_sdk",
-            url: "https://github.com/trustedshops-public/ios-sdk/releases/download/v1.2.0/trustedshops_ios_sdk-1.2.0.xcframework.zip",
-            checksum: "a8bed9a361af6f70e7ddf4650675e529b2f731c341cfb52f6d2fcddac3e2adb2"
+            url: "https://github.com/trustedshops-public/ios-sdk/releases/download/v1.2.1/trustedshops_ios_sdk-1.2.1.xcframework.zip",
+            checksum: "ca3e39eafa248a1647c96da29abfeb7a5f2a2ba2a658c96ef7b606c8ccd549b5"
         )
     ]
 )
